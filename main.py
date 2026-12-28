@@ -17,6 +17,11 @@ def main():
     # y5tar les données disponibles
     if online_apis:
         apis = online_apis
+
+        for saved_api in saved_apis:
+            if saved_api.get("provider") == "Ajout manuel":
+                apis.append(saved_api)
+
         save_apis(apis)
         print("Données mises à jour avec succès.")
 
