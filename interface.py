@@ -1,3 +1,4 @@
+from api_client import get_apis
 from data_manager import save_apis
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -98,7 +99,11 @@ class APIExplorerApp:
             text="Ajouter une API",
             command=self.add_api
         ).pack(side=tk.LEFT, padx=5)
-
+        tk.Button(
+            button_frame,
+            text="Actualiser",
+            command=self.refresh_apis
+        ).pack(side=tk.LEFT, padx=5)
         tk.Button(
             button_frame,
             text="Quitter",
@@ -184,6 +189,33 @@ class APIExplorerApp:
             "Succès",
             "API ajoutée avec succès !"
         )
+
+
+    def refresh_apis(self):
+
+        new_apis = get_apis()
+
+        if not new_apis:
+            messagebox.showwarning(
+                "Attention",
+                "Impossible de récupérer les API."
+            )
+            return
+
+        self.apis = new_apis
+
+        if save_apis(self.apis):
+            self.display_apis(self.apis)
+
+            messagebox.showinfo(
+                "Succès",
+                "Liste des API actualisée !"
+            )
+        else:
+            messagebox.showerror(
+                "Erreur",
+                "Impossible de sauvegarder les données."
+            )
 
     def show_details(self, event):
         selection = self.api_list.curselection()
