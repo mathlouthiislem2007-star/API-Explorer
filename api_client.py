@@ -1,9 +1,11 @@
+
 import requests
 
 URL = "https://api.apis.guru/v2/list.json"
 
 
 def get_apis():
+
     try:
         response = requests.get(URL, timeout=20)
         response.raise_for_status()
@@ -12,42 +14,41 @@ def get_apis():
 
         apis = []
 
-        for provider, services in data.items():
-            for api_name, api_data in services.items():
+        for api_name, api_data in data.items():
 
-                versions = api_data.get("versions", {})
-                preferred = api_data.get("preferred")
+            versions = api_data.get("versions", {})
+            preferred = api_data.get("preferred")
 
-                version_data = versions.get(preferred)
+            version_data = versions.get(preferred)
 
-                if not version_data and versions:
-                    version_data = next(iter(versions.values()))
+            if not version_data and versions:
+                version_data = next(iter(versions.values()))
 
-                if not version_data:
-                    continue
+            if not version_data:
+                continue
 
-                info = version_data.get("info", {})
+            info = version_data.get("info", {})
 
-                api = {
-                    "name": info.get("title", api_name),
-                    "provider": provider,
-                    "description": info.get(
-                        "description", "Aucune description"
-                    ),
-                    "version": preferred or "Inconnue",
-                    "documentation": version_data.get(
-                        "swaggerUrl", ""
-                    ),
-                    "price": "Non précisé",
-                    "authentication": "À vérifier"
-                }
+            api = {
+                "name": info.get("title", api_name),
+                "provider": api_name,
+                "description": info.get(
+                    "description", "Aucune description"
+                ),
+                "version": preferred or "Inconnue",
+                "documentation": version_data.get(
+                    "swaggerUrl", ""
+                ),
+                "price": "Non précisé",
+                "authentication": "À vérifier"
+            }
 
-                apis.append(api)
+            apis.append(api)
 
         return apis
 
     except requests.exceptions.Timeout:
-        print("Erreur : le serveur met trop de temps à répondre.")
+        print("Erreur : délai de connexion dépassé.")
 
     except requests.exceptions.ConnectionError:
         print("Erreur : vérifiez votre connexion Internet.")
@@ -55,7 +56,7 @@ def get_apis():
     except requests.exceptions.RequestException as error:
         print("Erreur API :", error)
 
-    except ValueError:
-        print("Erreur : données reçues non valides.")
+    except (ValueError, AttributeError):
+        print("Erreur : format des données incorrect.")
 
     return []
