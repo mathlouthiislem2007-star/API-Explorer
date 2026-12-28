@@ -1,4 +1,4 @@
-
+from data_manager import save_apis
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 import webbrowser
@@ -164,7 +164,21 @@ class APIExplorerApp:
 
         self.apis.append(new_api)
 
-        self.display_apis(self.apis)
+        if save_apis(self.apis):
+            self.display_apis(self.apis)
+
+            messagebox.showinfo(
+                "Succès",
+                "API ajoutée et sauvegardée avec succès !"
+            )
+
+        else:
+            self.apis.pop()
+
+            messagebox.showerror(
+                "Erreur",
+                "Impossible de sauvegarder l'API."
+            )
 
         messagebox.showinfo(
             "Succès",
