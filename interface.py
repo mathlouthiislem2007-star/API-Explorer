@@ -88,6 +88,23 @@ class APIExplorerApp:
             text="Ouvrir la documentation",
             command=self.open_documentation
         )
+
+        # Zone des boutons
+        button_frame = tk.Frame(self.root)
+        button_frame.pack(pady=10)
+
+        tk.Button(
+            button_frame,
+            text="Ajouter une API",
+            command=self.add_api
+        ).pack(side=tk.LEFT, padx=5)
+
+        tk.Button(
+            button_frame,
+            text="Quitter",
+            command=self.root.destroy
+        ).pack(side=tk.LEFT, padx=5)
+
         self.doc_button.pack(pady=10)
 
     def display_apis(self, apis):
@@ -119,6 +136,40 @@ class APIExplorerApp:
                 "Recherche",
                 "Aucune API trouvée."
             )
+
+    def add_api(self):
+
+        name = simpledialog.askstring(
+            "Ajouter une API",
+            "Nom de l'API :"
+        )
+
+        if not name or not name.strip():
+            return
+
+        description = simpledialog.askstring(
+            "Ajouter une API",
+            "Description :"
+        )
+
+        new_api = {
+            "name": name.strip(),
+            "provider": "Ajout manuel",
+            "description": description or "Non précisée",
+            "version": "Inconnue",
+            "documentation": "",
+            "price": "Non précisé",
+            "authentication": "À vérifier"
+        }
+
+        self.apis.append(new_api)
+
+        self.display_apis(self.apis)
+
+        messagebox.showinfo(
+            "Succès",
+            "API ajoutée avec succès !"
+        )
 
     def show_details(self, event):
         selection = self.api_list.curselection()
